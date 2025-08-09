@@ -13,14 +13,15 @@ public class LeftRightMovement2D : MonoBehaviour
     private bool isDodging = false;      // If currently in dodge
 
     private Rigidbody2D rb;
-    private Animator animator; // ✅ Added Animator reference
+    private Animator animator; // ✅ Animator reference
     private bool isGrounded = true;
     private float move; // store horizontal input
+    private bool facingRight = true; // ✅ To track player direction
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        animator = GetComponent<Animator>(); // ✅ Get the Animator component
+        animator = GetComponent<Animator>();
     }
 
     void Update()
@@ -30,6 +31,16 @@ public class LeftRightMovement2D : MonoBehaviour
 
         // ✅ Update Animator "isMoving" based on player movement
         animator.SetBool("isMoving", Mathf.Abs(move) > 0.01f);
+
+        // Flip character based on movement
+        if (move > 0 && !facingRight)
+        {
+            Flip();
+        }
+        else if (move < 0 && facingRight)
+        {
+            Flip();
+        }
 
         // Normal movement only if not dodging
         if (!isDodging)
@@ -51,9 +62,17 @@ public class LeftRightMovement2D : MonoBehaviour
         }
     }
 
+    void Flip()
+    {
+        facingRight = !facingRight;
+        Vector3 scale = transform.localScale;
+        scale.x *= -1; // Reverse the X scale
+        transform.localScale = scale;
+    }
+
     void Dodge()
     {
-        float dodgeDirection = (move != 0) ? Mathf.Sign(move) : 1f;
+        float dodgeDirection = (move != 0) ? Mathf.Sign(move) : (facingRight ? 1f : -1f);
 
         // Instant velocity change for snappy dodge
         rb.linearVelocity = new Vector2(dodgeDirection * dodgeForce, rb.linearVelocity.y);

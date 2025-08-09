@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class PlayerCrouch : MonoBehaviour
 {
@@ -9,6 +9,7 @@ public class PlayerCrouch : MonoBehaviour
     public Sprite normalSprite;
     public Sprite crouchSprite;
 
+    private Animator animator; // ✅ Added Animator reference
     private Vector2 normalSize;
     private Vector2 crouchSize;
     private Vector2 normalOffset;
@@ -19,6 +20,8 @@ public class PlayerCrouch : MonoBehaviour
 
     void Start()
     {
+        animator = GetComponent<Animator>(); // ✅ Get the Animator component
+
         col = GetComponent<BoxCollider2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
 
@@ -37,21 +40,28 @@ public class PlayerCrouch : MonoBehaviour
 
     void Update()
     {
+
         if (Input.GetKey(crouchKey))
         {
+            // Animation: set crouching to true
+            animator.SetBool("isCroshing", true);
+
             // Collider change
             col.size = crouchSize;
             col.offset = crouchOffset;
 
             // Sprite change
-            spriteRenderer.sprite = crouchSprite;
+            //spriteRenderer.sprite = crouchSprite;
         }
         else
         {
+            // Animation: set crouching to false
+            animator.SetBool("isCroshing", false);
+
             col.size = normalSize;
             col.offset = normalOffset;
 
-            spriteRenderer.sprite = normalSprite;
+            //spriteRenderer.sprite = normalSprite;
         }
     }
 }
